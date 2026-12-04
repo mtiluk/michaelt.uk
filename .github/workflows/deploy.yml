@@ -3,11 +3,7 @@ name: Deploy
 on:
   push:
     branches: [master]
-  workflow_dispatch: # lets you trigger a deploy by hand from the Actions tab
-
-# One run at a time. A newer push waits for the current run to finish
-# (rather than killing it halfway through a deploy). If several pushes
-# queue up, only the newest one is kept.
+  workflow_dispatch:
 concurrency:
   group: deploy
   cancel-in-progress: false
