@@ -4,6 +4,7 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -46,8 +47,11 @@ jobs:
     needs: build
     runs-on: self-hosted
     permissions:
+      contents: read
       packages: read
     steps:
+      - uses: actions/checkout@v4
+
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
@@ -57,7 +61,8 @@ jobs:
 
       - name: Pull and restart
         run: |
-          cd ~/michaelt.uk
+          cp docker-compose.yml /srv/michaelt.uk/docker-compose.yml
+          cd /srv/michaelt.uk
           docker compose pull web
           docker compose up -d web
           docker image prune -f
