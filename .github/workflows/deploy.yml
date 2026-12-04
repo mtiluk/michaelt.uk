@@ -3,10 +3,14 @@ name: Deploy
 on:
   push:
     branches: [master]
+  workflow_dispatch: # lets you trigger a deploy by hand from the Actions tab
 
+# One run at a time. A newer push waits for the current run to finish
+# (rather than killing it halfway through a deploy). If several pushes
+# queue up, only the newest one is kept.
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
@@ -45,17 +49,19 @@ jobs:
   deploy:
     needs: build
     runs-on: self-hosted
+    permissions:
+      packages: read
     steps:
-      - name: Pull and restart on the VPS
-        uses: appleboy/ssh-action@v1
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
         with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          script_stop: true
-          script: |
-            cd ~/michaelt.uk
-            docker compose pull web
-            docker compose up -d web
-            docker image prune -f
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and restart
+        run: |
+          cd ~/michaelt.uk
+          docker compose pull web
+          docker compose up -d web
+          docker image prune -f
