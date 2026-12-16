@@ -4,10 +4,10 @@ import { AnimatePresence, m, LazyMotion, domMax } from "motion/react";
 import { useEffect, useState } from "react";
 
 const TITLES = [
-  "Design Engineer",
-  "UI/UX Designer",
-  "Frontend Dev",
-  "Creative Coder",
+  "DevOps Engineer",
+  "TechOps Engineer",
+  "Platform Engineer",
+  "Infrastructure Engineer",
 ];
 
 const CYCLE_INTERVAL = 2500;

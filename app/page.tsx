@@ -9,6 +9,7 @@ import Navigation from "@/components/home/navigation";
 import Tooltip from "@/components/ui/tooltip";
 import Age from "@/components/ui/age";
 import { Boxes } from "lucide-react";
+import { FlagGB } from "@/components/icons/brand";
 import { SiGo, SiTypescript } from "@/components/icons/tech";
 
 
@@ -25,7 +26,7 @@ export default async function Home() {
   const blogs = getBlogs();
 
   return (
-    <main className="container relative z-20 mx-auto max-w-xl md:pt-[20vh] pt-[14vh] px-5 md:px-0">
+    <main className="container relative z-20 mx-auto max-w-xl md:pt-[14vh] pt-[11vh] px-5 md:px-0">
       <div className="mx-auto max-w-136">
           <header className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
             <h1 className="font-serif text-[30px] leading-none tracking-[-0.01em] text-balance text-text-highlight">
@@ -37,11 +38,11 @@ export default async function Home() {
             </p>
           </header>
 
-        <div className="mt-2.5">
+        <div className="mt-3">
           <AnimatedBadge />
         </div>
 
-          <div className="mt-4 space-y-2.5 text-[13px] leading-relaxed text-pretty">
+          <div className="mt-6 space-y-3 text-[13px] leading-relaxed text-pretty">
             <p>
               I&apos;m{" "}
               <Tooltip content="🌸">
@@ -66,7 +67,7 @@ export default async function Home() {
                   rel="noopener noreferrer"
                   className={hint}
                 >
-                  United Kingdom <span aria-hidden>🇬🇧</span>
+                  United Kingdom <FlagGB aria-hidden className="inline-block h-2.5 w-auto rounded-[2px] align-[-0.05em]" />
                 </a>
               </Tooltip>{" "}
               passionate about privacy redesigns of common systems, secure cloud and networks

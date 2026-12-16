@@ -9,11 +9,11 @@ export default function Contact() {
   const socials = getSocials();
 
   return (
-    <div className="mt-5 flex flex-col rounded-xl bg-text-highlight/2 transition-colors duration-300">
+    <div className="mt-6 flex flex-col rounded-xl bg-text-highlight/2 transition-colors duration-300">
       <div className="flex justify-between px-2 py-1">
         <SocialLinks socials={socials} />
-        <div className="flex items-center gap-4">
-          <EmailLink email={EMAIL} />
+        <div className="mr-2 flex items-center">
+          <EmailLink email={EMAIL} name="Michael Tilley" avatar="/me.png" />
         </div>
       </div>
       <ContactForm />

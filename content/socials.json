@@ -51,17 +51,9 @@
     "name": "Michael Tilley",
     "handle": "michaelt_uk",
     "avatar": "/me.png",
-    "bio": "Software engineer & researcher",
-    "verified": true
-  },
-  {
-    "platform": "linkedin",
-    "href": "https://www.linkedin.com/in/mtilleyuk/",
-    "name": "Michael Tilley",
-    "handle": "mtiluk",
-    "avatar": "/me.png",
-    "title": "Software Engineer & Researcher",
+    "bio": "DevOps, networks and self-hosting. Building privacy-first tools in TypeScript, Go and Rust.",
     "location": "United Kingdom",
+    "website": "michaelt.uk",
     "verified": true
   },
   {

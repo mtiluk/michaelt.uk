@@ -12,7 +12,7 @@ const CONFIG: Record<
     label: "Note",
     icon: Info,
     panel: "border-foreground/10 bg-foreground/4",
-    accent: "text-foreground/60",
+    accent: "text-text-highlight/80",
   },
   tip: {
     label: "Tip",
@@ -46,19 +46,19 @@ export default function Callout({ type = "note", title, children, }: { type?: Ca
   return (
     <aside
       role={type === "warning" || type === "error" ? "alert" : "note"}
-      className={cn("my-6 rounded-xl border p-4", panel)}
+      className={cn("my-8 rounded-xl border p-4", panel)}
     >
       <p
         className={cn(
-          "mb-2 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider",
+          "mb-2 flex items-center gap-1.5 text-[13px] font-medium",
           accent,
         )}
       >
-        <Icon className="h-3 w-3" aria-hidden />
+        <Icon className="h-3.5 w-3.5" aria-hidden />
         {title ?? label}
       </p>
 
-      <div className="text-[13px] leading-relaxed text-foreground/70 [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0">
+      <div className="[&_p]:my-2 [&_p]:text-[13px] [&_p]:leading-relaxed [&_p:first-child]:mt-0 [&_p:last-child]:mb-0">
         {children}
       </div>
     </aside>

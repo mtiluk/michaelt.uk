@@ -38,6 +38,18 @@ export function BsGithub(props: IconProps) {
   );
 }
 
+export function FlagGB(props: IconProps) {
+  return (
+    <svg viewBox="0 0 60 36" {...props}>
+      <path fill="#012169" d="M0 0h60v36H0z" />
+      <path stroke="#fff" strokeWidth="7" d="m0 0 60 36M60 0 0 36" />
+      <path stroke="#C8102E" strokeWidth="3" d="m0 0 60 36M60 0 0 36" />
+      <path stroke="#fff" strokeWidth="12" d="M30 0v36M0 18h60" />
+      <path stroke="#C8102E" strokeWidth="7" d="M30 0v36M0 18h60" />
+    </svg>
+  );
+}
+
 export function BsLinkedin(props: IconProps) {
   return (
     <Icon viewBox="0 0 16 16" {...props}>
@@ -54,28 +66,15 @@ export function BsTwitterX(props: IconProps) {
   );
 }
 
-export function FaLetterboxd({ size = "1em", title, style, ...props }: IconProps) {
+/** Three overlapping circles, with a gap around the middle one so they read in one colour. */
+export function FaLetterboxd(props: IconProps) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 13"
-      fill="currentColor"
-      style={{ height: size, width: "auto", ...style }}
-      role={title ? "img" : undefined}
-      aria-hidden={title ? undefined : true}
-      focusable="false"
-      {...props}
-    >
-      {title ? <title>{title}</title> : null}
-      <g fillRule="evenodd" clipRule="evenodd">
-        <circle cx="4" cy="5" r="2.7" />
-        <circle cx="12" cy="5" r="2.7" />
-        <circle cx="19" cy="5" r="2.7" />
-      </g>
-    </svg>
+    <Icon viewBox="0 0 24 24" {...props}>
+      <path d="M7.54 7.693A5 5 0 1 0 7.54 16.307 6.2 6.2 0 0 1 7.54 7.693ZM16.46 7.693A5 5 0 1 1 16.46 16.307 6.2 6.2 0 0 0 16.46 7.693Z" />
+      <circle cx="12" cy="12" r="5" />
+    </Icon>
   );
 }
-
 
 export function SiLeetcode(props: IconProps) {
   return (
@@ -96,7 +95,8 @@ export function SiSpotify(props: IconProps) {
 export function MdEmail(props: IconProps) {
   return (
     <Icon viewBox="0 0 24 24" {...props}>
-      <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z" />
+      <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0z" />
+      <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0z" />
     </Icon>
   );
 }

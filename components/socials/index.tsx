@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m, MotionConfig } from "motion/react";
 import { useSound } from "@/lib/audio";
 import SocialCard from "./card";
+import { useGraceClose } from "@/components/ui/use-grace-close";
+import { cn } from "@/lib/utils";
 import { REGISTRY } from "./registry";
 import type { Social, SocialsLiveData } from "@/types/socials";
 import { useSocialsLive } from "./use-socials-live";
@@ -11,6 +13,8 @@ import { useSocialsLive } from "./use-socials-live";
 const DURATION = 300;
 const EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
 const TRAVEL = 200;
+/** How far the icon row sits inside the contact box, so popups can line up with the box edge. */
+const ROW_INSET = 8;
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -33,6 +37,7 @@ export default function SocialLinks({ socials }: { socials: Social[] }) {
   const contentRef = useRef<HTMLDivElement | null>(null);
   const play = useSound("hover");
   const { live, load: loadLive } = useSocialsLive();
+  const grace = useGraceClose(useCallback(() => setOpen(false), []));
 
   function show(node: HTMLAnchorElement, next: number) {
     loadLive();
@@ -55,7 +60,7 @@ export default function SocialLinks({ socials }: { socials: Social[] }) {
     const height = node.offsetHeight;
     if (!width || !height) return;
 
-    setBox({ left: pendingLeft.current, width, height, animated: !instant.current });
+    setBox({ left: Math.max(pendingLeft.current, width / 2 - ROW_INSET), width, height, animated: !instant.current });
     instant.current = false;
   }, [renderId, live]);
 
@@ -69,13 +74,14 @@ export default function SocialLinks({ socials }: { socials: Social[] }) {
     <MotionConfig reducedMotion="user">
       <div
         className="relative flex"
-        onMouseLeave={() => setOpen(false)}
+        onMouseEnter={grace.cancel}
+        onMouseLeave={grace.schedule}
         onBlurCapture={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
         }}
       >
         {socials.map((social, i) => {
-          const { icon: Icon, label } = REGISTRY[social.platform];
+          const { icon: Icon, size, label } = REGISTRY[social.platform];
           return (
             <Link
               key={social.platform}
@@ -89,9 +95,12 @@ export default function SocialLinks({ socials }: { socials: Social[] }) {
                 show(e.currentTarget, i);
               }}
               onFocus={(e) => show(e.currentTarget, i)}
-              className="relative z-10 rounded-md p-1.5 text-[10px] text-foreground transition-colors duration-200 hover:text-text-highlight"
+              className={cn(
+                "relative z-10 flex h-5.5 w-7.5 items-center justify-center rounded-md transition-colors duration-200 hover:text-text-highlight focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/50",
+                open && index === i ? "text-text-highlight" : "text-foreground",
+              )}
             >
-              <Icon />
+              <Icon className={cn("block shrink-0", size)} />
             </Link>
           );
         })}
@@ -110,7 +119,7 @@ export default function SocialLinks({ socials }: { socials: Social[] }) {
               transitionDuration: `${DURATION}ms`,
               transitionTimingFunction: EASE,
             }}
-            className="absolute bottom-[calc(100%+0.5rem)] z-30 overflow-hidden rounded-xl border border-foreground/20 bg-background shadow-2xl shadow-black/40"
+            className="absolute bottom-[calc(100%+0.5rem)] z-30 overflow-hidden rounded-xl border border-foreground/15 bg-background shadow-2xl shadow-black/40"
           >
             <AnimatePresence custom={direction} initial={false}>
               <m.div

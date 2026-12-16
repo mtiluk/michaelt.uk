@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 :root {
+    color-scheme: dark;
+    --zoom: 0.95;
     --background: #0c0504;
-    --foreground: #d1c5ad99;
-    --foreground-div: #1c0b09;
+    --foreground: #d1c5adab;
     --text-highlight: #d1c5ad;
     --highlight: #ff003c;
 }
@@ -11,7 +12,6 @@
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-    --color-foreground-div: var(--foreground-div);
     --color-text-highlight: var(--text-highlight);
     --color-highlight: var(--highlight);
     --font-sans: var(--font-body), sans-serif;
@@ -27,13 +27,7 @@
 @property --foreground {
     syntax: "<color>";
     inherits: true;
-    initial-value: #d1c5ad99;
-}
-
-@property --foreground-div {
-    syntax: "<color>";
-    inherits: true;
-    initial-value: #1c0b09;
+    initial-value: #d1c5adab;
 }
 
 @property --text-highlight {
@@ -49,13 +43,20 @@
 }
 
 html {
-    zoom: 0.9;
+    zoom: var(--zoom);
+    scrollbar-color: color-mix(in srgb, var(--foreground) 45%, transparent) var(--background);
     transition:
         --background 400ms ease,
         --foreground 400ms ease,
-        --foreground-div 400ms ease,
         --text-highlight 400ms ease,
         --highlight 400ms ease;
+}
+
+/* While the theme fades, elements follow the root instead of easing each step again themselves. */
+html[data-theme-fading] *,
+html[data-theme-fading] *::before,
+html[data-theme-fading] *::after {
+    transition-duration: 0s !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,10 +102,13 @@ body {
     font-optical-sizing: auto;
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
-    padding-bottom: 3rem;
+    padding-bottom: 3.75rem;
+    /* The width of the scrollbar, if there is one, so content stays put when it appears. */
+    padding-left: calc(100vw / var(--zoom) - 100%);
+    caret-color: var(--highlight);
 }
 
 ::selection {
-    background: var(--highlight);
-    color: white;
+    background: color-mix(in srgb, var(--highlight) 35%, var(--background));
+    color: var(--text-highlight);
 }

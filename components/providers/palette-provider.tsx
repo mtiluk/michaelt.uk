@@ -1,32 +1,82 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, m, MotionConfig } from "motion/react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   DEFAULT_PALETTE,
   PALETTES,
-  PALETTE_ORDER,
   PALETTE_STORAGE_KEY,
   isPaletteName,
   paletteVars,
   type PaletteName,
 } from "@/lib/palettes";
 
-const TOAST_MS = 1400;
+/** A little longer than the colour transition on `html`. */
+const FADE_MS = 450;
+
+const listeners = new Set<() => void>();
+let saved: PaletteName | null = null;
+
+function readSaved(): PaletteName {
+  if (saved) return saved;
+  try {
+    const stored = localStorage.getItem(PALETTE_STORAGE_KEY);
+    if (isPaletteName(stored)) saved = stored;
+  } catch {}
+  return (saved ??= DEFAULT_PALETTE);
+}
+
+function save(next: PaletteName) {
+  saved = next;
+  try {
+    localStorage.setItem(PALETTE_STORAGE_KEY, next);
+  } catch {}
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  // Keeps other open tabs on the same theme.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== PALETTE_STORAGE_KEY && e.key !== null) return;
+    saved = null;
+    listener();
+  };
+  listeners.add(listener);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+const never = () => () => {};
+
+function paintBrowserChrome(color: string) {
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.append(meta);
+  }
+  meta.content = color;
+}
 
 type PaletteContextValue = {
+  /** The chosen theme. */
   name: PaletteName;
+  /** The theme on screen: the previewed one, or else the chosen one. */
+  shown: PaletteName;
   palette: (typeof PALETTES)[PaletteName];
   ready: boolean;
   setPalette: (name: PaletteName) => void;
-  cyclePalette: () => void;
+  previewPalette: (name: PaletteName | null) => void;
 };
 
 const PaletteContext = createContext<PaletteContextValue>({
   name: DEFAULT_PALETTE,
+  shown: DEFAULT_PALETTE,
   palette: PALETTES[DEFAULT_PALETTE],
   ready: false,
   setPalette: () => {},
-  cyclePalette: () => {},
+  previewPalette: () => {},
 });
 
 export function usePalette() {
@@ -34,78 +84,37 @@ export function usePalette() {
 }
 
 export default function PaletteProvider({ children }: { children: ReactNode }) {
-  const [name, setName] = useState<PaletteName>(DEFAULT_PALETTE);
-  const [ready, setReady] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(PALETTE_STORAGE_KEY);
-      if (isPaletteName(stored)) setName(stored);
-    } catch {}
-    setReady(true);
-  }, []);
+  const name = useSyncExternalStore(subscribe, readSaved, () => DEFAULT_PALETTE);
+  const ready = useSyncExternalStore(never, () => true, () => false);
+  const [preview, previewPalette] = useState<PaletteName | null>(null);
+  const applied = useRef<PaletteName | null>(null);
+  const shown = preview ?? name;
 
   useEffect(() => {
     if (!ready) return;
     const root = document.documentElement;
-    for (const [key, value] of Object.entries(paletteVars(PALETTES[name]))) {
+    const first = applied.current === null;
+    applied.current = shown;
+
+    if (!first) root.dataset.themeFading = "";
+    for (const [key, value] of Object.entries(paletteVars(PALETTES[shown]))) {
       root.style.setProperty(key, value);
     }
-    try {
-      localStorage.setItem(PALETTE_STORAGE_KEY, name);
-    } catch {}
-  }, [name, ready]);
+    paintBrowserChrome(PALETTES[shown].background);
 
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), TOAST_MS);
+    const timer = setTimeout(() => delete root.dataset.themeFading, FADE_MS);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [shown, ready]);
 
   const setPalette = useCallback((next: PaletteName) => {
-    setName(next);
-    setToast(PALETTES[next].label);
+    save(next);
+    previewPalette(null);
   }, []);
 
-  const cyclePalette = useCallback(() => {
-    setName((current) => {
-      const next = PALETTE_ORDER[(PALETTE_ORDER.indexOf(current) + 1) % PALETTE_ORDER.length];
-      setToast(PALETTES[next].label);
-      return next;
-    });
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "b") return;
-      e.preventDefault();
-      cyclePalette();
-    };
-    window.addEventListener("keydown", onKeyDown, { capture: true });
-    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
-  }, [cyclePalette]);
-
-  return (
-    <PaletteContext.Provider value={{ name, palette: PALETTES[name], ready, setPalette, cyclePalette }}>
-      {children}
-
-      <MotionConfig reducedMotion="user">
-        <AnimatePresence>
-          {toast && (
-            <m.div
-              key={toast}
-              initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: 6, filter: "blur(4px)" }}
-              transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-              className="pointer-events-none fixed bottom-16 left-1/2 z-50 -translate-x-1/2 rounded-full bg-background/80 px-3 py-1.5 text-[11px] text-text-highlight shadow-lg shadow-black/30 ring-1 ring-foreground/10 backdrop-blur-md"
-            >
-              {toast}
-            </m.div>
-          )}
-        </AnimatePresence>
-      </MotionConfig>
-    </PaletteContext.Provider>
+  const value = useMemo(
+    () => ({ name, shown, palette: PALETTES[shown], ready, setPalette, previewPalette }),
+    [name, shown, ready, setPalette],
   );
+
+  return <PaletteContext.Provider value={value}>{children}</PaletteContext.Provider>;
 }

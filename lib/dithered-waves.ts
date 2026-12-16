@@ -49,7 +49,8 @@ void main(){
   gl_Position = vec4(a_pos, 0.0, 1.0);
 }`;
 
-const FRAGMENT = `#version 300 es
+/** Shared by both shaders: uniforms, Perlin noise and the 8x8 Bayer matrix. */
+const COMMON = `#version 300 es
 precision highp float;
 in vec2 v_uv;
 out vec4 o_frag;
@@ -107,11 +108,6 @@ float fbm(vec2 p){
   return v;
 }
 
-float pattern(vec2 p){
-  vec2 q = p - u_time * u_waveSpeed;
-  return fbm(p + fbm(q));
-}
-
 const float BAYER[64] = float[64](
    0.0/64.0, 48.0/64.0, 12.0/64.0, 60.0/64.0,  3.0/64.0, 51.0/64.0, 15.0/64.0, 63.0/64.0,
   32.0/64.0, 16.0/64.0, 44.0/64.0, 28.0/64.0, 35.0/64.0, 19.0/64.0, 47.0/64.0, 31.0/64.0,
@@ -122,6 +118,14 @@ const float BAYER[64] = float[64](
   10.0/64.0, 58.0/64.0,  6.0/64.0, 54.0/64.0,  9.0/64.0, 57.0/64.0,  5.0/64.0, 53.0/64.0,
   42.0/64.0, 26.0/64.0, 38.0/64.0, 22.0/64.0, 41.0/64.0, 25.0/64.0, 37.0/64.0, 21.0/64.0
 );
+`;
+
+/** The small project tiles. */
+const TILE_FRAGMENT = `${COMMON}
+float pattern(vec2 p){
+  vec2 q = p - u_time * u_waveSpeed;
+  return fbm(p + fbm(q));
+}
 
 void main(){
   vec2 cell = floor(v_uv * u_res);
@@ -137,6 +141,51 @@ void main(){
   float levels = u_colorNum - 1.0;
   vec3 c = clamp(col + threshold / levels - 0.15, 0.0, 1.0);
   o_frag = vec4(floor(c * levels + 0.5) / levels, 1.0);
+}`;
+
+/** The page header: smoke that curls through itself, with glowing crests and dark veins. */
+const HERO_FRAGMENT = `${COMMON}
+float smoke(vec2 p){
+  float v = 0.0;
+  float amp = 1.0;
+  for (int i = 0; i < 4; i++) {
+    // A slightly rounded fold: dark veins without jagged edges.
+    float n = cnoise(p);
+    v += amp * (sqrt(n * n + 0.004) - 0.06);
+    // Turn each layer, so the detail never lines up into a grid.
+    p = mat2(0.8, 0.6, -0.6, 0.8) * p * 2.3 + 11.0;
+    amp *= u_waveAmplitude;
+  }
+  return v;
+}
+
+void main(){
+  vec2 cell = floor(v_uv * u_res);
+  vec2 p = cell / u_res - 0.5;
+  p.x *= u_res.x / u_res.y;
+  p *= u_waveFrequency;
+  float t = u_time * u_waveSpeed;
+
+  // Push the smoke around with more smoke, separately in each direction, so it curls.
+  vec2 curl = vec2(smoke(p * 0.7 + vec2(t, -t * 0.4)), smoke(p * 0.7 + vec2(5.2 - t * 0.6, 1.3 + t * 0.5)));
+  float density = smoke(p * 0.7 + curl * 1.1 + vec2(-t * 0.5, t * 0.25));
+
+  float tone = 1.0 - exp(-1.5 * max(density - 0.06, 0.0));
+  tone = tone * tone * (3.0 - 2.0 * tone);
+  // A slow, wide swell of light passing through.
+  tone *= 0.72 + 0.5 * (0.5 + 0.5 * cnoise(p * 0.45 + vec2(-t * 0.9, t * 0.3)));
+
+  // Dither brightness alone, then colour it: every dot stays on the palette.
+  float threshold = BAYER[int(mod(cell.y, 8.0)) * 8 + int(mod(cell.x, 8.0))] + 0.5 / 64.0;
+  float levels = u_colorNum - 1.0;
+  tone = min(floor(clamp(tone, 0.0, 1.0) * levels + threshold), levels) / levels;
+
+  // Background, to deep colour, to a hot crest.
+  vec3 deep = max(u_waveColor - 0.15, 0.0) * 0.8;
+  vec3 hot = max(u_waveColor - vec3(0.0, 0.0, 0.1), 0.0) + vec3(0.0, 0.2, 0.0);
+  vec3 col = mix(u_baseColor, deep, min(tone / 0.75, 1.0));
+  col = mix(col, min(hot, 1.0), max(tone - 0.75, 0.0) / 0.25);
+  o_frag = vec4(col, 1.0);
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
@@ -168,7 +217,7 @@ type Renderer = {
   destroy: () => void;
 };
 
-function createRenderer(canvas: HTMLCanvasElement): Renderer {
+function createRenderer(canvas: HTMLCanvasElement, fragmentSource: string): Renderer {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -179,7 +228,7 @@ function createRenderer(canvas: HTMLCanvasElement): Renderer {
 
   const program = gl.createProgram();
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+  const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
@@ -250,20 +299,35 @@ function bufferSize(canvas: HTMLCanvasElement, pixelRatio: number): [number, num
   ];
 }
 
+/**
+ * One cell per dither dot, sized in whole device pixels so every dot is identical. The canvas is
+ * stretched to match, overhanging its box by less than one dot. Allows for the page's CSS zoom.
+ */
+function fitCells(canvas: HTMLCanvasElement, box: HTMLElement): [number, number] {
+  const dpr = window.devicePixelRatio || 1;
+  const dot = Math.max(2, Math.round(dpr * 2.5));
+  const rect = box.getBoundingClientRect();
+  const zoom = box.clientWidth ? rect.width / box.clientWidth : 1;
+  const columns = Math.max(1, Math.ceil((rect.width * dpr) / dot));
+  const rows = Math.max(1, Math.ceil((rect.height * dpr) / dot));
+  canvas.style.width = `${(columns * dot) / dpr / zoom}px`;
+  canvas.style.height = `${(rows * dot) / dpr / zoom}px`;
+  return [columns, rows];
+}
+
 export function createDitheredWaves(
   canvas: HTMLCanvasElement,
   initial: DitheredWavesOptions,
 ): DitheredWavesHandle {
   let opts = { ...initial };
-  const renderer = createRenderer(canvas);
+  const renderer = createRenderer(canvas, HERO_FRAGMENT);
+  const box = canvas.parentElement ?? canvas;
 
   const start = performance.now();
   const draw = (now: number) => renderer.draw(opts.animate ? (now - start) / 1000 : 0);
 
-  let size = bufferSize(canvas, opts.pixelRatio);
   const resize = () => {
-    size = bufferSize(canvas, opts.pixelRatio);
-    renderer.setSize(...size);
+    renderer.setSize(...fitCells(canvas, box));
     draw(performance.now());
   };
 
@@ -287,7 +351,7 @@ export function createDitheredWaves(
   };
 
   const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas);
+  resizeObserver.observe(box);
 
   const intersectionObserver = new IntersectionObserver((entries) => {
     visible = entries[entries.length - 1].isIntersecting;
@@ -296,15 +360,13 @@ export function createDitheredWaves(
   intersectionObserver.observe(canvas);
 
   renderer.setUniforms(opts);
-  renderer.setSize(...size);
+  renderer.setSize(...fitCells(canvas, box));
   sync();
 
   return {
     setOptions(next) {
-      const previousRatio = opts.pixelRatio;
       opts = { ...opts, ...next };
       renderer.setUniforms(opts);
-      if (opts.pixelRatio !== previousRatio) resize();
       sync();
       if (!frame) draw(performance.now());
     },
@@ -329,7 +391,7 @@ export function createDitheredWavesStill(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("2D canvas not supported");
 
-  shared ??= createRenderer(document.createElement("canvas"));
+  shared ??= createRenderer(document.createElement("canvas"), TILE_FRAGMENT);
   const renderer = shared;
   sharedUsers++;
 

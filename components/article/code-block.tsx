@@ -27,9 +27,9 @@ export default function CodeBlock({ children, className, ...props }: React.HTMLA
   }
 
   return (
-    <figure className="my-6 overflow-hidden rounded-xl border border-foreground/10 bg-text-highlight/4">
+    <figure className="my-8 overflow-hidden rounded-xl border border-foreground/10 bg-text-highlight/4">
       <figcaption className="flex items-center justify-between border-b border-foreground/10 px-4 py-2">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/40">
+        <span className="font-mono text-[11px] text-foreground">
           {language}
         </span>
         <button
@@ -37,10 +37,10 @@ export default function CodeBlock({ children, className, ...props }: React.HTMLA
           onClick={copy}
           aria-label={copied ? "Copied" : "Copy code"}
           className={cn(
-            "flex items-center gap-1.5 text-[10px] transition-colors",
+            "flex items-center gap-1.5 text-[11px] transition-colors",
             copied
               ? "text-text-highlight"
-              : "text-foreground/40 hover:text-text-highlight",
+              : "text-foreground hover:text-text-highlight",
           )}
         >
           {copied ? (
@@ -55,7 +55,7 @@ export default function CodeBlock({ children, className, ...props }: React.HTMLA
         ref={preRef}
         {...props}
         className={cn(
-          "overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-foreground/80",
+          "overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-text-highlight/80",
           className,
         )}
       >

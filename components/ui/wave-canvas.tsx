@@ -19,7 +19,7 @@ type WaveCanvasProps = {
 };
 
 const VARIANTS = {
-  hero: { pixelSize: 3, colorNum: 8, waveSpeed: 0.02, waveFrequency: 3.2 },
+  hero: { pixelSize: 3, colorNum: 7, waveSpeed: 0.06, waveFrequency: 1.4 },
   logo: { pixelSize: 1, colorNum: 3, waveSpeed: 0.04, waveFrequency: 2.5 },
 } as const;
 

@@ -38,6 +38,8 @@ export type LetterboxdSocial = SocialBase & {
 export type XSocial = SocialBase & {
   platform: "x";
   bio?: string;
+  location?: string;
+  website?: string;
   banner?: string;
   verified?: boolean;
   followers?: number;

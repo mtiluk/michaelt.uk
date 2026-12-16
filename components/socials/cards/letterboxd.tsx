@@ -1,5 +1,7 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import type { LetterboxdFilm, LetterboxdSocial } from "@/types/socials";
 
 function slugify(title: string) {
@@ -15,82 +17,90 @@ function filmHref(film: LetterboxdFilm) {
   return `https://letterboxd.com/film/${film.slug ?? slugify(film.title)}/`;
 }
 
-function Stars({ rating }: { rating: number }) {
-  const full = Math.floor(rating);
-  const half = rating % 1 >= 0.5;
-
+/** Letterboxd's three overlapping dots, in colour. */
+function Dots() {
   return (
-    <span className="text-[9px] leading-none text-[#00e054]" aria-label={`${rating} out of 5`}>
-      {"★".repeat(full)}
-      {half && "½"}
-    </span>
-  );
-}
-
-function Poster({ film }: { film: LetterboxdFilm }) {
-  return (
-    <li className="min-w-0">
-      <Link
-        href={filmHref(film)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${film.title}${film.year ? ` (${film.year})` : ""} on Letterboxd`}
-        className="group/film block outline-hidden"
-      >
-        <div className="relative aspect-2/3 overflow-hidden rounded-sm bg-foreground/8 ring-1 ring-foreground/10 group-focus-visible/film:ring-[#00e054]">
-          {film.poster ? (
-            <Image src={film.poster} alt="" fill sizes="60px" className="object-cover" />
-          ) : (
-            <span className="absolute inset-0 flex items-center justify-center p-1 text-center text-[8px] leading-tight text-white/45">
-              {film.title}
-            </span>
-          )}
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 via-black/75 to-transparent p-1 pt-4 opacity-0 transition-opacity duration-150 group-hover/film:opacity-100 group-focus-visible/film:opacity-100">
-            <span className="block text-[8px] font-medium leading-tight text-white">
-              {film.title}
-            </span>
-            {film.year && <span className="block text-[8px] text-white/55">{film.year}</span>}
-          </span>
-        </div>
-      </Link>
-      <div className="mt-1 h-3">
-        {film.rating !== undefined && <Stars rating={film.rating} />}
-      </div>
-    </li>
+    <svg viewBox="0 0 30 12" aria-hidden className="h-3 w-auto shrink-0">
+      <circle cx="6" cy="6" r="6" fill="#ff8000" />
+      <circle cx="24" cy="6" r="6" fill="#40bcf4" />
+      <circle cx="15" cy="6" r="6" fill="#00e054" />
+      <path d="M10.5 2.031a6 6 0 0 1 0 7.938 6 6 0 0 1 0-7.938ZM19.5 2.031a6 6 0 0 1 0 7.938 6 6 0 0 1 0-7.938Z" fill="#fff" />
+    </svg>
   );
 }
 
 export default function LetterboxdCard({ social }: { social: LetterboxdSocial }) {
+  const [hovered, setHovered] = useState<LetterboxdFilm | null>(null);
   const films = (social.films ?? []).slice(0, 4);
 
   return (
-    <div className="w-72 bg-[#14181c]">
-      <div className="flex items-center justify-between gap-3 bg-[#14181c] px-3 py-2">
-        <div className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-[#00e054]" />
-          <span className="size-2 rounded-full bg-[#40bcf4]" />
-          <span className="size-2 rounded-full bg-[#ff8000]" />
-          <span className="ml-1 text-[11px] text-white/85">{social.handle}</span>
-        </div>
+    <div className="w-72 bg-[#14181c] p-4 text-[11px] leading-4 text-[#99aabb]">
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href={social.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-w-0 items-center gap-2 text-[13px] leading-4.5 font-medium text-white transition-opacity hover:opacity-80"
+        >
+          <Dots />
+          <span className="truncate">{social.handle}</span>
+        </Link>
         {social.watched !== undefined && (
-          <span className="text-[10px] tabular-nums text-white/40">
-            {social.watched.toLocaleString()} films
+          <span className="shrink-0 tabular-nums">
+            <span className="font-medium text-white">{social.watched.toLocaleString()}</span> films
           </span>
         )}
       </div>
 
-      <div className="bg-[#14181c] px-3 pb-3">
-        <p className="pb-2 text-[9px] uppercase tracking-wider text-white/35">Recently watched</p>
-        {films.length > 0 ? (
-          <ul className="grid grid-cols-4 gap-2">
-            {films.map((film) => (
-              <Poster key={`${film.title}-${film.year ?? ""}`} film={film} />
-            ))}
-          </ul>
+      {/* Names the film being pointed at, otherwise labels the row. */}
+      <p className="mt-4 truncate">
+        {hovered ? (
+          <>
+            <span className="text-white">{hovered.title}</span> {hovered.year}
+          </>
+        ) : films.length > 0 ? (
+          "Recently watched"
         ) : (
-          <p className="pb-1 text-[11px] text-white/40">Nothing logged yet.</p>
+          "Nothing logged yet"
         )}
-      </div>
+      </p>
+
+      {films.length > 0 && (
+        <ul className="mt-2 grid grid-cols-4 gap-2" onPointerLeave={() => setHovered(null)}>
+          {films.map((film) => (
+            <li key={`${film.title}-${film.year ?? ""}`}>
+              <Link
+                href={filmHref(film)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${film.title}${film.year ? ` (${film.year})` : ""} on Letterboxd`}
+                onPointerEnter={() => setHovered(film)}
+                onFocus={() => setHovered(film)}
+                onBlur={() => setHovered(null)}
+                className="group/film block outline-hidden"
+              >
+                <span className="relative block aspect-2/3 overflow-hidden rounded-md bg-[#2c3440]">
+                  {film.poster && <Image src={film.poster} alt="" fill sizes="72px" className="object-cover" />}
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 rounded-md ring-1 ring-white/15 transition-shadow ring-inset group-hover/film:ring-2 group-hover/film:ring-[#00e054] group-focus-visible/film:ring-2 group-focus-visible/film:ring-[#00e054]"
+                  />
+                </span>
+                {film.rating !== undefined && (
+                  <span
+                    role="img"
+                    aria-label={`${film.rating} out of 5`}
+                    className="mt-1.5 block text-center text-[10px] leading-3 text-[#00e054]"
+                  >
+                    {"★".repeat(Math.floor(film.rating))}
+                    {film.rating % 1 >= 0.5 && "½"}
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

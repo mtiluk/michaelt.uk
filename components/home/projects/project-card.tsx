@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight, ChevronDown, ExternalLink, FileText } from "lucide-react";
 import Wave from "@/components/ui/wave";
 import TechBadge from "@/components/ui/tech-badge";
+import { PROJECT_ICONS } from "@/components/icons/projects";
 import { usePalette } from "@/components/providers/palette-provider";
 import { blendOver } from "@/lib/color";
 import { formatDateRange } from "@/lib/dates";
@@ -22,6 +23,7 @@ export function ProjectCard({ project, last = false }: { project: Project; last?
   const hoverBackground = blendOver(palette.background, palette.foreground, 0.1);
   const panelId = `project-${project.slug}`;
 
+  const ProjectIcon = project.icon && !project.logo ? PROJECT_ICONS[project.icon] : null;
   const links = LINKS.filter((link) => project[link.key]);
 
   return (
@@ -32,16 +34,20 @@ export function ProjectCard({ project, last = false }: { project: Project; last?
         aria-expanded={open}
         aria-controls={panelId}
         data-project-card
-        className="group/card relative block w-full cursor-pointer rounded-lg pt-3 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/40"
+        className="group/card relative block w-full cursor-pointer rounded-lg pt-4 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/40"
       >
         <div
           className={cn(
-            "mx-auto flex max-w-136 items-center gap-3 border-b pb-3 transition-colors group-hover/card:border-transparent",
+            "mx-auto flex max-w-136 items-center gap-3 border-b pb-4 transition-colors group-hover/card:border-transparent",
             open || last ? "border-transparent" : "border-foreground/10",
           )}
         >
-          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-foreground/12 p-0.5">
-            <Image src={project.logo ?? "/logo-placeholder.svg"} width={24} height={24} alt="" aria-hidden className="relative z-10 block h-6 w-6 rounded-[3px] object-contain" />
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-foreground/20 bg-foreground/5 p-0.5">
+            {ProjectIcon ? (
+              <ProjectIcon aria-hidden className="relative z-10 block size-7 text-text-highlight" />
+            ) : (
+              <Image src={project.logo ?? "/logo-placeholder.svg"} width={24} height={24} alt="" aria-hidden className="relative z-10 block h-6 w-6 rounded-[3px] object-contain" />
+            )}
             <div className="absolute inset-1 overflow-hidden rounded-[2px] opacity-5 transition-opacity duration-300 group-hover/card:opacity-80">
               <Wave
                 color={project.color}
@@ -58,7 +64,7 @@ export function ProjectCard({ project, last = false }: { project: Project; last?
               <h3 className="min-w-0 truncate text-[13px] font-medium leading-tight text-text-highlight">
                 {project.title}
               </h3>
-              <p className="mt-1 truncate text-[12px] text-foreground/55">
+              <p className="mt-1.5 truncate text-[12px] text-foreground/55">
                 {project.subtitle}
               </p>
             </div>
@@ -90,7 +96,7 @@ export function ProjectCard({ project, last = false }: { project: Project; last?
         <div className="overflow-hidden">
           <div
             className={cn(
-              "mx-auto max-w-136 space-y-2.5 pt-3 pb-4 pl-15 text-[12px] leading-relaxed text-foreground/70",
+              "mx-auto max-w-136 space-y-3 pb-4 pl-15 text-[12px] leading-relaxed text-foreground/70",
               "transition-opacity duration-200 ease-out motion-reduce:transition-none",
               open ? "opacity-100 delay-100" : "opacity-0",
             )}

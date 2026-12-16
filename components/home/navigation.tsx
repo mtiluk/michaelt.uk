@@ -12,6 +12,9 @@ const TABS = [
   { id: "blogs", label: "Blogs" },
 ] as const;
 
+/** Panels fade in each time they are shown. */
+const PANEL = "motion-safe:animate-[page-in_200ms_ease-out]";
+
 type TabId = (typeof TABS)[number]["id"];
 
 export default function Navigation({ projects, blogs }: { projects: Project[]; blogs: Blog[] }) {
@@ -19,6 +22,7 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const playSelect = useSound("select");
+  const counts: Record<TabId, number> = { work: projects.length, blogs: blogs.length };
 
   function selectTab(id: TabId) {
     if (id === activeTab) return;
@@ -37,9 +41,21 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
   }
 
   return (
-    <div className="mt-10">
-      <div className="mx-auto flex max-w-136 items-center justify-between">
-        <div role="tablist" aria-label="Content sections" className="flex items-center gap-5">
+    <div className="mt-6">
+      <div className="mx-auto max-w-136">
+        <div
+          role="tablist"
+          aria-label="Content sections"
+          className="relative inline-grid grid-cols-2 rounded-xl bg-text-highlight/2 p-1"
+        >
+          {/* Slides between the two equal-width tabs. */}
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-text-highlight/8 transition-transform duration-200 ease-out motion-reduce:transition-none",
+              activeTab === TABS[1].id && "translate-x-full",
+            )}
+          />
           {TABS.map((tab, i) => {
             const selected = activeTab === tab.id;
             return (
@@ -57,25 +73,25 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
                 onClick={() => selectTab(tab.id)}
                 onKeyDown={(e) => onTabKeyDown(e, i)}
                 className={cn(
-                  "text-[15px] font-medium transition-all",
+                  "relative flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] leading-tight font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/50",
                   selected
-                    ? "text-text-highlight/80"
-                    : "text-text-highlight/20 hover:text-text-highlight/40",
+                    ? "text-text-highlight"
+                    : "text-foreground hover:text-text-highlight",
                 )}
               >
                 {tab.label}
+                <span className="text-[11px] font-normal tabular-nums text-foreground">{counts[tab.id]}</span>
               </button>
             );
           })}
         </div>
-
       </div>
 
-      <div className="mt-4 w-full">
-        <div role="tabpanel" id="panel-work" aria-labelledby="tab-work" hidden={activeTab !== "work"}>
+      <div className="mt-2 w-full">
+        <div role="tabpanel" id="panel-work" aria-labelledby="tab-work" className={PANEL} hidden={activeTab !== "work"}>
           <Projects projects={projects} />
         </div>
-        <div role="tabpanel" id="panel-blogs" aria-labelledby="tab-blogs" hidden={activeTab !== "blogs"}>
+        <div role="tabpanel" id="panel-blogs" aria-labelledby="tab-blogs" className={PANEL} hidden={activeTab !== "blogs"}>
           <Blogs blogs={blogs} />
         </div>
       </div>

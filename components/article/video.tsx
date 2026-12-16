@@ -1,5 +1,8 @@
+import Caption from "./caption";
+
 export default function Video({
   src,
+  caption,
   autoplay = false,
   maxHeight,
   aspect,
@@ -7,6 +10,7 @@ export default function Video({
   position = "center",
 }: {
   src: string;
+  caption?: string;
   autoplay?: boolean;
   maxHeight?: number;
   aspect?: string;
@@ -16,9 +20,9 @@ export default function Video({
   const constrained = Boolean(maxHeight || aspect);
 
   return (
-    <figure className="my-6 overflow-hidden rounded-xl">
+    <figure className="my-8">
       <div
-        className="relative w-full bg-black/20"
+        className="relative w-full overflow-hidden rounded-xl bg-black/20"
         style={{
           aspectRatio: aspect,
           maxHeight: maxHeight ? `${maxHeight}px` : undefined,
@@ -39,6 +43,7 @@ export default function Video({
             : { controls: true })}
         />
       </div>
+      <Caption>{caption}</Caption>
     </figure>
   );
 }

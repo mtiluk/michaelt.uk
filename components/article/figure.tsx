@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Caption from "./caption";
 
 type FigureImage = {
   src: string;
@@ -13,10 +14,11 @@ const LAYOUTS: Record<number, string> = {
   4: "grid-cols-2",
 };
 
-export default function Figure({ images, src, alt, aspect, fit = "cover", position = "center", }: {
+export default function Figure({ images, src, alt, caption, aspect, fit = "cover", position = "center", }: {
   images?: FigureImage[];
   src?: string;
   alt?: string;
+  caption?: string;
   aspect?: string;
   fit?: "cover" | "contain";
   position?: string;
@@ -31,7 +33,7 @@ export default function Figure({ images, src, alt, aspect, fit = "cover", positi
   const ratio = aspect ?? (isSingle ? undefined : "16/9");
 
   return (
-    <figure className="my-6">
+    <figure className="my-8">
       <div className={`grid gap-2 ${LAYOUTS[count]}`}>
         {items.slice(0, 4).map((image) => (
           <div key={image.src} className="flex flex-col gap-1.5">
@@ -60,6 +62,7 @@ export default function Figure({ images, src, alt, aspect, fit = "cover", positi
           </div>
         ))}
       </div>
+      <Caption>{caption}</Caption>
     </figure>
   );
 }

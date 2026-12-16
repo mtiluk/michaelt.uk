@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getBlog, getBlogs } from "@/lib/blogs";
 import { mdxComponents, mdxOptions } from "@/components/article/mdx-components";
-import Badge from "@/components/ui/badge";
-import { BackLink } from "@/components/layout/page-shell";
+import MorePosts from "@/components/article/more-posts";
+import PageShell, { BackLink } from "@/components/layout/page-shell";
 import References from "@/components/article/references";
+import TableOfContents from "@/components/article/toc";
 import { formatDate } from "@/lib/dates";
+import { getHeadings } from "@/lib/headings";
 import { rssAlternate } from "@/lib/site";
 import { blogPostingSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/json-ld";
-
 
 type BlogPageProps = {
   params: Promise<{ slug: string }>;
@@ -38,7 +39,7 @@ export default async function BlogPost({ params }: BlogPageProps) {
   const blog = getBlog(slug);
   if (!blog) notFound();
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 pb-20 sm:px-8">
+    <PageShell>
       <JsonLd
         data={blogPostingSchema({
           title: blog.title,
@@ -47,35 +48,30 @@ export default async function BlogPost({ params }: BlogPageProps) {
           datePublished: blog.publishedAt,
         })}
       />
-      <main className="relative z-10 w-full pt-[14vh]">
-        <header className="mb-8">
-            <div className="mb-6 flex items-center justify-between">
-              <BackLink />
-            </div>
 
-            <h1 className="font-serif text-[30px] leading-none tracking-[-0.01em] text-balance text-text-highlight">
-              {blog.title}
-            </h1>
+      <BackLink />
 
-            <p className="mt-3 text-[13px] leading-[1.85] text-pretty text-foreground/70">{blog.description}</p>
-            <div className="mt-3 flex items-center gap-2 text-[11px] text-foreground/60">
-              <Badge title={formatDate(blog.publishedAt)} />
-              <Badge title={`${blog.timeToRead}`} />
-            </div>
-        </header>
+      <header className="mt-6 mb-10">
+        <h1 className="font-serif text-[30px] leading-[1.1] tracking-[-0.01em] text-balance text-text-highlight">
+          {blog.title}
+        </h1>
+        <p className="mt-3 text-[12px] tabular-nums text-text-highlight/65">
+          <time dateTime={blog.publishedAt}>{formatDate(blog.publishedAt)}</time>
+          {" · "}
+          {blog.timeToRead.replace(/\s*minutes?/i, " min read")}
+        </p>
+        <p className="mt-4 text-[14px] leading-[1.7] text-pretty text-text-highlight/80">{blog.description}</p>
+      </header>
 
+      <div className="relative">
+        <TableOfContents headings={getHeadings(blog.content)} />
+        <article className="[&>:first-child]:mt-0">
+          <MDXRemote source={blog.content} components={mdxComponents} options={mdxOptions} />
+        </article>
+      </div>
 
-          <article>
-            <MDXRemote
-              source={blog.content}
-              components={mdxComponents}
-              options={mdxOptions}
-            />
-          </article>
-
-          <References content={blog.content} manual={blog.references} />
-
-      </main>
-    </div>
+      <References content={blog.content} manual={blog.references} />
+      <MorePosts slug={slug} />
+    </PageShell>
   );
 }

@@ -1,45 +1,41 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useSound } from "@/lib/audio";
-import { cn } from "@/lib/utils";
 import type { Blog } from "@/types/blogs";
 import EmptyState from "@/components/ui/empty-state";
+import Pagination from "@/components/ui/pagination";
 import { HoverHighlight, useHoverHighlight } from "@/components/ui/hover-highlight";
 import { formatDate } from "@/lib/dates";
 
 const PER_PAGE = 4;
 
 function BlogItem({ blog }: { blog: Blog }) {
+  const [month, year] = formatDate(blog.publishedAt).split(" ");
+
   return (
     <Link
       href={`/blog/${blog.slug}`}
       data-blog-item
-      className="group relative block w-full rounded-lg pt-4 transition-colors last:border-b-0"
+      className="group relative block w-full rounded-lg pt-4 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/40"
     >
-      <div className="mx-auto max-w-136 border-b border-foreground/10 pb-4 transition-colors group-hover:border-transparent group-last:border-b-0">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h3 className="truncate text-[13px] font-medium leading-tight text-text-highlight">
-              {blog.title}
-            </h3>
-            <p className="mt-1.5 truncate text-[11px] text-foreground/55">
-              {blog.description}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-0.5">
-            <time
-              dateTime={blog.publishedAt}
-              className="text-[11px] text-foreground/30 transition-colors group-hover:text-foreground/50"
-            >
-              {formatDate(blog.publishedAt)}
+      <div className="mx-auto max-w-136 border-b border-foreground/10 pb-4 transition-colors group-hover:border-transparent group-last:border-transparent">
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="min-w-0 truncate text-[14px] font-medium leading-tight text-text-highlight">
+            {blog.title}
+          </h3>
+          <p className="shrink-0 text-[11px] leading-tight tabular-nums text-foreground/70">
+            <time dateTime={blog.publishedAt}>
+              {month.slice(0, 3)} {year}
             </time>
-            <span className="text-[10px] text-foreground/25">
-              {blog.timeToRead}
-            </span>
-          </div>
+            {" · "}
+            {blog.timeToRead.replace(/\s*minutes?/i, " min")}
+          </p>
         </div>
+        {/* Always two lines tall, so every row and page is the same height. */}
+        <p className="mt-1.5 line-clamp-2 min-h-[2lh] text-[12px] leading-relaxed text-pretty text-foreground/85 transition-colors group-hover:text-foreground sm:pr-28">
+          {blog.description}
+        </p>
       </div>
     </Link>
   );
@@ -59,6 +55,11 @@ export default function Blogs({ blogs }: { blogs: Blog[] }) {
     currentPage * PER_PAGE,
   );
 
+  const firstShown = (currentPage - 1) * PER_PAGE + 1;
+  const lastShown = firstShown + pageItems.length - 1;
+  // Blank rows keep the list one height, so the controls stay put on a short last page.
+  const blankRows = totalPages > 1 ? PER_PAGE - pageItems.length : 0;
+
   function goToPage(next: number) {
     playSelect();
     setPage(next);
@@ -71,45 +72,23 @@ export default function Blogs({ blogs }: { blogs: Blog[] }) {
 
   return (
     <div ref={topRef} className="scroll-mt-24">
-      <HoverHighlight highlight={highlight}>
-        {pageItems.map((blog) => <BlogItem key={blog.slug} blog={blog} />)}
-      </HoverHighlight>
+      <div key={currentPage} className="motion-safe:animate-[page-in_200ms_ease-out]">
+        <HoverHighlight highlight={highlight}>
+          {pageItems.map((blog) => <BlogItem key={blog.slug} blog={blog} />)}
+        </HoverHighlight>
+        {Array.from({ length: blankRows }, (_, i) => (
+          <div key={i} aria-hidden inert className="invisible">
+            <BlogItem blog={pageItems[0]} />
+          </div>
+        ))}
+      </div>
 
       {totalPages > 1 && (
-        <div className="mx-auto mt-4 flex max-w-136 items-center justify-between text-[11px]">
-          <button
-            type="button"
-            onClick={() => goToPage(currentPage - 1)}
-            disabled={currentPage === 1}
-            className={cn(
-              "flex items-center gap-1 transition-colors",
-              currentPage === 1
-                ? "cursor-default text-foreground/20"
-                : "text-foreground/45 hover:text-text-highlight",
-            )}
-          >
-            <ChevronLeft className="h-3 w-3" aria-hidden />
-            Newer
-          </button>
-
-          <span className="font-mono text-[10px] tabular-nums text-foreground/40">
-            {currentPage} / {totalPages}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => goToPage(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className={cn(
-              "flex items-center gap-1 transition-colors",
-              currentPage === totalPages
-                ? "cursor-default text-foreground/20"
-                : "text-foreground/45 hover:text-text-highlight",
-            )}
-          >
-            Older
-            <ChevronRight className="h-3 w-3" aria-hidden />
-          </button>
+        <div className="mx-auto mt-1.75 flex max-w-136 items-center justify-between">
+          <p aria-live="polite" className="text-[12px] tabular-nums text-foreground">
+            {firstShown === lastShown ? firstShown : `${firstShown}–${lastShown}`} of {blogs.length}
+          </p>
+          <Pagination page={currentPage} totalPages={totalPages} onChange={goToPage} label="Blog pages" />
         </div>
       )}
     </div>

@@ -1,56 +1,55 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { LeetcodeSocial } from "@/types/socials";
 
-const DIFFICULTY_COLOR = {
-  easy: "#00b8a3",
-  medium: "#ffc01e",
-  hard: "#ff375f",
-} as const;
+const DIFFICULTIES = [
+  { key: "easy", label: "Easy", color: "#00b8a3" },
+  { key: "medium", label: "Medium", color: "#ffc01e" },
+  { key: "hard", label: "Hard", color: "#ff375f" },
+] as const;
+
+function Figure({ children }: { children: ReactNode }) {
+  return <span className="font-medium text-white">{children}</span>;
+}
 
 export default function LeetcodeCard({ social }: { social: LeetcodeSocial }) {
+  const { solved, ranking } = social;
+
   return (
-    <div className="w-72">
-      <div className="h-14 bg-linear-to-r from-[#1a1a1a] to-[#2d2d2d]" />
-
-      <div className="relative px-3 pb-3">
+    <div className="w-72 bg-[#1a1a1a] bg-[radial-gradient(120%_100%_at_100%_0%,#ffa11633,transparent_60%)] p-4 text-[11px] leading-4 text-[#eff1f6]/65 tabular-nums">
+      <div className="flex items-center gap-3">
         {social.avatar && (
-          <Image
-            src={social.avatar}
-            alt={social.name}
-            width={48}
-            height={48}
-            className="absolute -top-6 size-12 rounded-full border-2 border-background object-cover"
-          />
+          <Image src={social.avatar} alt="" width={36} height={36} className="size-9 shrink-0 rounded-full object-cover" />
         )}
+        <Link href={social.href} target="_blank" rel="noopener noreferrer" className="group/name min-w-0 flex-1">
+          <span className="block truncate text-[13px] leading-4.5 font-medium text-white underline-offset-2 group-hover/name:underline">
+            {social.name}
+          </span>
+          <span className="block truncate">@{social.handle}</span>
+        </Link>
+      </div>
 
-        <div className="flex items-end justify-between gap-3 pt-7">
-          <div className="min-w-0">
-            <Link
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-text-highlight transition-opacity hover:opacity-70"
-            >
-              {social.name}
-            </Link>
-            <p className="mt-1 text-[11px] text-foreground/60">@{social.handle}</p>
+      {solved && (
+        <>
+          <div aria-hidden className="mt-4 flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-white/10">
+            {DIFFICULTIES.filter(({ key }) => solved[key] > 0).map(({ key, color }) => (
+              <span key={key} className="rounded-[1px]" style={{ flexGrow: solved[key], backgroundColor: color }} />
+            ))}
           </div>
-          {social.ranking !== undefined && (
-            <p className="shrink-0 text-[11px] text-foreground/40">
-              Rank <span className="tabular-nums text-foreground/70">#{social.ranking.toLocaleString()}</span>
-            </p>
-          )}
-        </div>
-
-        {social.solved && (
-          <div className="mt-3 flex items-center gap-3 text-[11px] tabular-nums">
-            <span style={{ color: DIFFICULTY_COLOR.easy }}>{social.solved.easy} Easy</span>
-            <span style={{ color: DIFFICULTY_COLOR.medium }}>{social.solved.medium} Med</span>
-            <span style={{ color: DIFFICULTY_COLOR.hard }}>{social.solved.hard} Hard</span>
-            <span className="ml-auto text-foreground/40">{social.solved.total} solved</span>
-          </div>
-        )}
+          <ul className="mt-3 flex justify-between">
+            {DIFFICULTIES.map(({ key, label, color }) => (
+              <li key={key} className="flex items-center gap-1.5">
+                <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: color }} />
+                {label} <Figure>{solved[key]}</Figure>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span>{solved && <><Figure>{solved.total}</Figure> solved</>}</span>
+        {ranking !== undefined && <span>Rank <Figure>#{ranking.toLocaleString()}</Figure></span>}
       </div>
     </div>
   );

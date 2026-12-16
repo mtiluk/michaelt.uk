@@ -29,27 +29,30 @@ export const mdxComponents = {
   Figure: Figure,
   h2: (props: ComponentPropsWithoutRef<"h2">) => (
     <h2
-      className="mt-16 mb-4 scroll-mt-24 text-[19px] font-medium leading-tight tracking-[-0.01em] text-balance text-text-highlight"
+      className="mt-12 mb-3 scroll-mt-20 text-[19px] font-medium leading-tight tracking-[-0.01em] text-balance text-text-highlight"
       {...props}
     />
   ),
   h3: (props: ComponentPropsWithoutRef<"h3">) => (
     <h3
-      className="mt-14 mb-4 scroll-mt-24 text-[16px] font-medium leading-snug tracking-[-0.01em] text-balance text-text-highlight"
+      className="mt-10 mb-3 scroll-mt-20 text-[17px] font-medium leading-snug tracking-[-0.01em] text-balance text-text-highlight"
       {...props}
     />
   ),
   h4: (props: ComponentPropsWithoutRef<"h4">) => (
-    <h4 className="mt-10 mb-3 scroll-mt-24 text-[14px] font-medium leading-snug text-text-highlight" {...props} />
+    <h4 className="mt-8 mb-2 scroll-mt-20 text-[15px] font-medium leading-snug text-text-highlight" {...props} />
   ),
   p: (props: ComponentPropsWithoutRef<"p">) => (
-    <p className="my-5 text-[13px] leading-[1.85] text-pretty" {...props} />
+    <p className="my-4 text-[14px] leading-[1.75] text-pretty text-text-highlight/80" {...props} />
   ),
   ul: (props: ComponentPropsWithoutRef<"ul">) => (
-    <ul className="my-5 ml-4 list-disc space-y-2 text-[13px] marker:text-foreground/30" {...props} />
+    <ul className="my-4 ml-4 list-disc space-y-1.5 text-[14px] text-text-highlight/80 marker:text-foreground" {...props} />
+  ),
+  ol: (props: ComponentPropsWithoutRef<"ol">) => (
+    <ol className="my-4 ml-5 list-decimal space-y-1.5 text-[14px] text-text-highlight/80 marker:text-foreground" {...props} />
   ),
   li: (props: ComponentPropsWithoutRef<"li">) => (
-    <li className="leading-[1.8] text-pretty" {...props} />
+    <li className="leading-[1.75] text-pretty" {...props} />
   ),
   code: ({ className, ...props }: ComponentPropsWithoutRef<"code">) => {
     const isBlock =
@@ -57,7 +60,7 @@ export const mdxComponents = {
     return isBlock ? (
       <code className={className} {...props} />
     ) : (
-      <code className="rounded bg-foreground/10 px-1 py-0.5 text-[12px]" {...props} />
+      <code className="rounded bg-foreground/10 px-1 py-0.5 font-mono text-[0.9em] text-text-highlight" {...props} />
     );
   },
   a: ({ href, children, ...props }: ComponentPropsWithoutRef<"a">) => {
@@ -73,14 +76,14 @@ export const mdxComponents = {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-text-highlight decoration-foreground/60 underline underline-offset-3 transition-all hover:text-text-highlight/60"
+            className="text-text-highlight underline decoration-foreground/60 underline-offset-4 transition-colors hover:decoration-highlight"
           >
             {children}
           </a>
         ) : (
           <Link
             href={url}
-            className="text-text-highlight underline underline-offset-4 hover:text-foreground"
+            className="text-text-highlight underline decoration-foreground/60 underline-offset-4 transition-colors hover:decoration-highlight"
             {...props}
           >
             {children}

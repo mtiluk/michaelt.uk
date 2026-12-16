@@ -75,22 +75,22 @@ export default function References({
   if (references.length === 0) return null;
 
   return (
-    <section className="mt-14 border-t border-foreground/10 pt-6">
-      <p className="text-[10px] font-medium uppercase tracking-wider text-foreground/40">
+    <section className="mt-12 border-t border-foreground/15 pt-6">
+      <p className="text-[12px] text-foreground">
         References
       </p>
 
       <ol className="mt-3 space-y-1.5">
         {references.map((ref, i) => (
-          <li key={ref.url} className="flex gap-2 text-[11px] leading-snug">
-            <span className="w-4 shrink-0 text-right tabular-nums text-foreground/30">
+          <li key={ref.url} className="flex gap-2 text-[12px] leading-snug">
+            <span className="w-5 shrink-0 tabular-nums text-foreground/75">
               {i + 1}.
             </span>
             <Link href={ref.url} target="_blank" rel="noopener noreferrer" className="group min-w-0" >
-              <span className="text-foreground/70 transition-colors group-hover:text-text-highlight">
+              <span className="text-text-highlight/80 transition-colors group-hover:text-text-highlight">
                 {ref.title}
               </span>
-              <span className="ml-1.5 text-foreground/30 transition-colors group-hover:text-foreground/45">
+              <span className="ml-1.5 text-foreground/75 transition-colors group-hover:text-foreground">
                 {ref.host}
               </span>
             </Link>

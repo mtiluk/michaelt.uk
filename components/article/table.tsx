@@ -3,19 +3,19 @@ import { cn } from "@/lib/utils";
 
 function Shell({ caption, stickyFirstColumn, children, }: { caption?: string;stickyFirstColumn?: boolean; children: ReactNode; }) {
   return (
-    <figure className="my-6 overflow-hidden rounded-xl border border-foreground/10">
+    <figure className="my-8 overflow-hidden rounded-xl border border-foreground/10">
       <div
         className={cn(
           "overflow-x-auto",
           stickyFirstColumn &&
-            "[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10 [&_td:first-child]:bg-background [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:z-10 [&_th:first-child]:bg-background",
+            "[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10 [&_td:first-child]:bg-background [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:z-10 [&_th:first-child]:bg-[color-mix(in_srgb,var(--text-highlight)_4%,var(--background))]",
         )}
       >
         {children}
       </div>
 
       {caption && (
-        <figcaption className="border-t border-foreground/10 px-4 py-2 text-[10px] tracking-wide text-foreground/40">
+        <figcaption className="border-t border-foreground/10 px-3 py-2 text-[12px] text-foreground">
           {caption}
         </figcaption>
       )}
@@ -27,7 +27,7 @@ export const tableComponents = {
   table: ({ children, ...props }: ComponentPropsWithoutRef<"table">) => (
     <Shell>
       <table
-        className="w-full min-w-140 border-collapse text-left text-[12px]"
+        className="w-full min-w-120 border-collapse text-left text-[13px]"
         {...props}
       >
         {children}
@@ -58,7 +58,7 @@ export const tableComponents = {
 
   th: (props: ComponentPropsWithoutRef<"th">) => (
     <th
-      className="px-3 py-2.5 align-bottom text-[10px] font-medium uppercase tracking-wider text-foreground/50"
+      className="px-3 py-2.5 align-bottom text-[12px] font-medium text-foreground"
       {...props}
     />
   ),
@@ -66,7 +66,7 @@ export const tableComponents = {
   td: ({ className, ...props }: ComponentPropsWithoutRef<"td">) => (
     <td
       className={cn(
-        "px-3 py-2.5 align-top leading-relaxed text-foreground/80 [&_strong]:font-medium [&_strong]:text-text-highlight",
+        "px-3 py-2.5 align-top leading-relaxed text-text-highlight/80 [&_strong]:font-medium [&_strong]:text-text-highlight",
         className,
       )}
       {...props}
@@ -87,14 +87,14 @@ export default function Table({
 }) {
   return (
     <Shell caption={caption} stickyFirstColumn={stickyFirstColumn}>
-      <table className="w-full min-w-140 border-collapse text-left text-[12px]">
+      <table className="w-full min-w-120 border-collapse text-left text-[13px]">
         <thead className="border-b border-foreground/10 bg-text-highlight/4">
           <tr>
             {columns.map((column, i) => (
               <th
                 key={i}
                 scope="col"
-                className="px-3 py-2.5 align-bottom text-[10px] font-medium uppercase tracking-wider text-foreground/50"
+                className="px-3 py-2.5 align-bottom text-[12px] font-medium text-foreground"
               >
                 {column}
               </th>
@@ -112,10 +112,10 @@ export default function Table({
                 <td
                   key={j}
                   className={cn(
-                    "px-3 py-2.5 align-top leading-relaxed",
+                    "px-3 py-2.5 align-top leading-relaxed [&_a]:underline [&_a]:decoration-foreground/60 [&_a]:underline-offset-4",
                     j === 0
                       ? "font-medium text-text-highlight"
-                      : "text-foreground/80",
+                      : "text-text-highlight/80",
                   )}
                 >
                   {cell}

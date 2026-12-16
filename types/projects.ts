@@ -1,3 +1,5 @@
+export type ProjectIconName = "flight-radar" | "stream-lock" | "hidden-signal" | "star-feedback";
+
 export interface Project {
   slug: string;
   title: string;
@@ -10,6 +12,8 @@ export interface Project {
   startDate: string;
   endDate: string;
   logo?: string;
+  /** Built-in mark used when there is no `logo`, see components/icons/projects.tsx. */
+  icon?: ProjectIconName;
   color?: string;
   github?: string;
   live?: string;

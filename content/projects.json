@@ -1,6 +1,7 @@
 [
   {
     "slug": "soko",
+    "icon": "flight-radar",
     "title": "Soko",
     "subtitle": "IoT Real-Time Flight Tracker and Radar for RGB LED Matrix Panels",
     "description": "IoT Real-Time Flight Tracker and Radar for RGB LED Matrix Panels",
@@ -17,6 +18,7 @@
   },
   {
     "slug": "privacy-preserving-wifi-probe-requests",
+    "icon": "hidden-signal",
     "title": "Privacy Preserving Wi-Fi Probe Requests",
     "subtitle": "Final year project",
     "description": "A research prototype showing that Wi-Fi discovery can run on an obfuscated per-device alias rather than a plaintext SSID.",
@@ -33,6 +35,7 @@
   },
   {
     "slug": "potok",
+    "icon": "stream-lock",
     "title": "Potok",
     "subtitle": "End-to-End Encrypted Obsidian Vault Sync",
     "description": "A self-hosted, end-to-end encrypted CLI tool for backing up and syncing Obsidian vaults across devices.",
@@ -50,6 +53,7 @@
   },
   {
     "slug": "repup",
+    "icon": "star-feedback",
     "title": "Repup",
     "subtitle": "Reputation & Feedback Platform for Freelancers",
     "description": "A SaaS platform that lets freelancers collect, store, and showcase customer feedback pulled directly from Discord and Telegram. Built using Laravel, PostgreSQL, and Apache.",
