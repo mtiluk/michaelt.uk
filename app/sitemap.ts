@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base },
     { url: `${base}/blog` },
     { url: `${base}/projects` },
+    { url: `${base}/guestbook` },
     ...posts.map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: new Date(p.publishedAt) })),
   ]
 }

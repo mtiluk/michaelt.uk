@@ -31,6 +31,8 @@ npm run dev
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | yes | Absolute site URL. Read at build time — baked into the image. |
 | `DISCORD_WEBHOOK_URL` | yes | Where contact form submissions are delivered. |
+| `GUESTBOOK_WEBHOOK_URL` | no | Discord webhook for new guestbook entries. Without it they go to `DISCORD_WEBHOOK_URL`. Review links are signed with this URL, so changing it breaks older links. |
+| `GUESTBOOK_FILE` | no | Where guestbook entries are saved. Defaults to `data/guestbook.json`, which is on a Docker volume in production. |
 | `GITHUB_TOKEN` | no | Classic PAT, no scopes needed. Used for the contribution graph on the GitHub social card and star counts on project cards. Without it, public (rate-limited) APIs are used instead. |
 
 ## Content

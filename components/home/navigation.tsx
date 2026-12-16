@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { useSound } from "@/lib/audio";
 import Projects from "@/components/home/projects";
 import Blogs from "@/components/home/blogs";
+import Guestbook from "@/components/guestbook";
+import { useGuestbook } from "@/components/guestbook/use-guestbook";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/projects";
 import type { Blog } from "@/types/blogs";
@@ -10,6 +12,7 @@ import type { Blog } from "@/types/blogs";
 const TABS = [
   { id: "work", label: "Work" },
   { id: "blogs", label: "Blogs" },
+  { id: "guestbook", label: "Guestbook" },
 ] as const;
 
 /** Panels fade in each time they are shown. */
@@ -22,7 +25,13 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const playSelect = useSound("select");
-  const counts: Record<TabId, number> = { work: projects.length, blogs: blogs.length };
+  const guestbook = useGuestbook();
+  const counts: Record<TabId, number | undefined> = {
+    work: projects.length,
+    blogs: blogs.length,
+    guestbook: guestbook.entries?.length,
+  };
+  const activeIndex = TABS.findIndex((tab) => tab.id === activeTab);
 
   function selectTab(id: TabId) {
     if (id === activeTab) return;
@@ -46,15 +55,13 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
         <div
           role="tablist"
           aria-label="Content sections"
-          className="relative inline-grid grid-cols-2 rounded-xl bg-text-highlight/2 p-1"
+          className="relative inline-grid grid-cols-3 rounded-xl bg-text-highlight/2 p-1"
         >
-          {/* Slides between the two equal-width tabs. */}
+          {/* Slides between the equal-width tabs. */}
           <span
             aria-hidden
-            className={cn(
-              "absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-text-highlight/8 transition-transform duration-200 ease-out motion-reduce:transition-none",
-              activeTab === TABS[1].id && "translate-x-full",
-            )}
+            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-text-highlight/8 transition-transform duration-200 ease-out motion-reduce:transition-none"
+            style={{ transform: `translateX(${activeIndex * 100}%)` }}
           />
           {TABS.map((tab, i) => {
             const selected = activeTab === tab.id;
@@ -73,7 +80,7 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
                 onClick={() => selectTab(tab.id)}
                 onKeyDown={(e) => onTabKeyDown(e, i)}
                 className={cn(
-                  "relative flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] leading-tight font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/50",
+                  "relative flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 sm:px-3.5 text-[13px] leading-tight font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/50",
                   selected
                     ? "text-text-highlight"
                     : "text-foreground hover:text-text-highlight",
@@ -93,6 +100,9 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
         </div>
         <div role="tabpanel" id="panel-blogs" aria-labelledby="tab-blogs" className={PANEL} hidden={activeTab !== "blogs"}>
           <Blogs blogs={blogs} />
+        </div>
+        <div role="tabpanel" id="panel-guestbook" aria-labelledby="tab-guestbook" className={cn(PANEL, "pt-2")} hidden={activeTab !== "guestbook"}>
+          <Guestbook guestbook={guestbook} />
         </div>
       </div>
     </div>

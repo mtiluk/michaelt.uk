@@ -10,8 +10,13 @@ services:
     env_file: .env
     ports:
       - "3001:3000"
+    volumes:
+      - guestbook:/app/data
     networks:
       - web
+
+volumes:
+  guestbook:
 
 networks:
   web:
