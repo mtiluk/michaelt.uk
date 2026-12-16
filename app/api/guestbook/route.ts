@@ -1,4 +1,4 @@
-import { isBlank, decodeDrawing, isEncodedDrawing } from "@/lib/guestbook/drawing";
+import { isBlank, isDrawing } from "@/lib/guestbook/drawing";
 import { allowSigning } from "@/lib/guestbook/rate-limit";
 import { announce, canReview } from "@/lib/guestbook/review";
 import { addEntry, deleteEntry, getEntries } from "@/lib/guestbook/store";
@@ -34,11 +34,11 @@ export async function POST(req: Request) {
   if (typeof body.website === "string" && body.website.trim()) return Response.json({ success: true });
 
   if (typeof body.name !== "string" || typeof body.message !== "string") return fail("Invalid payload", 400);
-  if (body.drawing !== null && !isEncodedDrawing(body.drawing)) return fail("Invalid drawing", 400);
+  if (body.drawing !== null && !isDrawing(body.drawing)) return fail("Invalid drawing", 400);
 
   const name = cleanText(body.name);
   const message = cleanText(body.message);
-  const drawing = body.drawing !== null && !isBlank(decodeDrawing(body.drawing)) ? body.drawing : null;
+  const drawing = body.drawing !== null && !isBlank(body.drawing) ? body.drawing : null;
 
   if (!name) return fail("Add your name first", 400);
   if (!message && !drawing) return fail("Leave a note or draw something first", 400);

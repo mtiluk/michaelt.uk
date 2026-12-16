@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { ChevronUp, Loader2, Trash2, Undo2 } from "lucide-react";
+import { ChevronUp, Eraser, Loader2, Maximize2, Minimize2, Trash2, Undo2 } from "lucide-react";
 import { useSound } from "@/lib/audio";
-import { BLANK, encodeDrawing, isBlank, type Drawing } from "@/lib/guestbook/drawing";
+import { BLANK, COLORS, EMPTY, isBlank, type Drawing } from "@/lib/guestbook/drawing";
 import { MAX_NAME_LENGTH, MAX_NOTE_LENGTH, cleanText } from "@/lib/guestbook/validation";
+import { cn } from "@/lib/utils";
 import type { GuestbookEntry } from "@/types/guestbook";
 import DrawingPad from "./drawing-pad";
 
@@ -19,6 +20,8 @@ export default function SignForm({ onSigned }: { onSigned: (entry: GuestbookEntr
   const [website, setWebsite] = useState("");
   const [drawing, setDrawing] = useState<Drawing>(BLANK);
   const [history, setHistory] = useState<Drawing[]>([]);
+  const [color, setColor] = useState(1);
+  const [big, setBig] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +32,11 @@ export default function SignForm({ onSigned }: { onSigned: (entry: GuestbookEntr
   const playError = useSound("error");
 
   const remember = () => setHistory((steps) => [...steps.slice(1 - UNDO_STEPS), drawing]);
+
+  function pick(next: number) {
+    playSelect();
+    setColor(next);
+  }
 
   function undo() {
     const previous = history.at(-1);
@@ -53,7 +61,7 @@ export default function SignForm({ onSigned }: { onSigned: (entry: GuestbookEntr
     setSending(true);
     setError(null);
 
-    const entry = { name: cleanText(name), message: cleanText(message), drawing: isBlank(drawing) ? null : encodeDrawing(drawing) };
+    const entry = { name: cleanText(name), message: cleanText(message), drawing: isBlank(drawing) ? null : drawing };
     try {
       const res = await fetch("/api/guestbook", {
         method: "POST",
@@ -69,6 +77,7 @@ export default function SignForm({ onSigned }: { onSigned: (entry: GuestbookEntr
       setMessage("");
       setDrawing(BLANK);
       setHistory([]);
+      setBig(false);
     } catch (err) {
       playError();
       // fetch throws a TypeError when it never reached the server.
@@ -80,10 +89,10 @@ export default function SignForm({ onSigned }: { onSigned: (entry: GuestbookEntr
 
   return (
     <form onSubmit={sign} className="relative rounded-xl bg-text-highlight/4 p-3">
-      <div className="flex gap-3">
-        <DrawingPad drawing={drawing} onStroke={remember} onChange={setDrawing} />
+      <div className="flex flex-wrap gap-x-3 gap-y-2">
+        <DrawingPad drawing={drawing} color={color} big={big} onStroke={remember} onChange={setDrawing} />
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className={cn("flex min-w-0 flex-1 flex-col", big && "order-last basis-full")}>
           <label htmlFor="guestbook-name" className="sr-only">Your name</label>
           <input
             id="guestbook-name"
@@ -114,16 +123,10 @@ export default function SignForm({ onSigned }: { onSigned: (entry: GuestbookEntr
               e.preventDefault();
               e.currentTarget.form?.requestSubmit();
             }}
-            className={`${field} mt-2 flex-1 resize-none leading-5`}
+            className={`${field} mt-2 min-h-10 flex-1 resize-none leading-5`}
           />
 
-          <div className="-mb-1 -ml-2 flex items-center">
-            <button type="button" onClick={undo} disabled={history.length === 0} aria-label="Undo drawing" title="Undo" className={tool}>
-              <Undo2 className="size-3.5" aria-hidden />
-            </button>
-            <button type="button" onClick={clear} disabled={isBlank(drawing)} aria-label="Clear drawing" title="Clear" className={tool}>
-              <Trash2 className="size-3.5" aria-hidden />
-            </button>
+          <div className="flex items-center">
             {message.length > MAX_NOTE_LENGTH - 40 && (
               <span className="ml-auto text-[11px] tabular-nums text-foreground/70">{MAX_NOTE_LENGTH - message.length}</span>
             )}
@@ -137,6 +140,59 @@ export default function SignForm({ onSigned }: { onSigned: (entry: GuestbookEntr
               {sending ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden /> : <ChevronUp className="size-4" aria-hidden />}
             </button>
           </div>
+        </div>
+
+        <div className="-mb-1 flex basis-full items-center">
+          <div role="group" aria-label="Colour" className="-ml-1 flex">
+            {COLORS.map(({ label, value }, i) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => pick(i + 1)}
+                aria-label={label}
+                title={label}
+                aria-pressed={color === i + 1}
+                className="group flex h-7 w-5.5 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-text-highlight/50"
+              >
+                <span
+                  style={{ backgroundColor: value }}
+                  className={cn(
+                    "size-3 rounded-full transition-transform group-hover:scale-115",
+                    color === i + 1 && "ring-1 ring-text-highlight ring-offset-2 ring-offset-background",
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => pick(EMPTY)}
+            aria-label="Rubber"
+            title="Rubber"
+            aria-pressed={color === EMPTY}
+            className={cn(tool, color === EMPTY && "bg-text-highlight/10 text-text-highlight")}
+          >
+            <Eraser className="size-3.5" aria-hidden />
+          </button>
+
+          <button type="button" onClick={undo} disabled={history.length === 0} aria-label="Undo drawing" title="Undo" className={cn(tool, "ml-auto")}>
+            <Undo2 className="size-3.5" aria-hidden />
+          </button>
+          <button type="button" onClick={clear} disabled={isBlank(drawing)} aria-label="Clear drawing" title="Clear" className={tool}>
+            <Trash2 className="size-3.5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              playSelect();
+              setBig(!big);
+            }}
+            aria-label={big ? "Make the drawing pad smaller" : "Make the drawing pad bigger"}
+            title={big ? "Smaller" : "Bigger"}
+            className={tool}
+          >
+            {big ? <Minimize2 className="size-3.5" aria-hidden /> : <Maximize2 className="size-3.5" aria-hidden />}
+          </button>
         </div>
       </div>
 

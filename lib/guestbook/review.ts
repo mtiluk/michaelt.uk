@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { decodeDrawing, drawingToBraille } from "@/lib/guestbook/drawing";
+import { drawingToBraille } from "@/lib/guestbook/drawing";
 import { siteConfig } from "@/lib/site";
 import type { GuestbookEntry } from "@/types/guestbook";
 
@@ -38,7 +38,7 @@ export async function announce(entry: GuestbookEntry) {
           fields: [
             { name: "Name", value: quoted(entry.name) },
             ...(entry.message ? [{ name: "Note", value: quoted(entry.message) }] : []),
-            ...(entry.drawing ? [{ name: "Drawing", value: quoted(drawingToBraille(decodeDrawing(entry.drawing))) }] : []),
+            ...(entry.drawing ? [{ name: "Drawing", value: quoted(drawingToBraille(entry.drawing)) }] : []),
           ],
           timestamp: entry.createdAt,
         },

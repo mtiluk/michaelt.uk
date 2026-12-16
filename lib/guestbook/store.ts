@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { upgradeDrawing } from "@/lib/guestbook/drawing";
 import type { GuestbookEntry } from "@/types/guestbook";
 
 type StoredEntry = GuestbookEntry & { approved: boolean };
@@ -13,7 +14,8 @@ const file = () =>
 
 async function read(): Promise<StoredEntry[]> {
   try {
-    return JSON.parse(await readFile(/* turbopackIgnore: true */ file(), "utf8"));
+    const saved: StoredEntry[] = JSON.parse(await readFile(/* turbopackIgnore: true */ file(), "utf8"));
+    return saved.map((entry) => ({ ...entry, drawing: entry.drawing && upgradeDrawing(entry.drawing) }));
   } catch (err) {
     // Only a missing file means "no entries". A damaged one must fail, or the next save would wipe it.
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];

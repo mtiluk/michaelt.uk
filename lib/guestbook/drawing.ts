@@ -1,47 +1,61 @@
-/** Drawings are one colour on a 16×16 grid: one number per row, one bit per cell, leftmost cell highest. */
-export const DRAWING_SIZE = 16;
-export type Drawing = readonly number[];
+/** A drawing is one digit per cell, row by row: 0 for empty, or a place in `COLORS` counting from 1. */
+export const DRAWING_SIZE = 32;
+export type Drawing = string;
 
-export const BLANK: Drawing = Array(DRAWING_SIZE).fill(0);
+export const EMPTY = 0;
+export const BLANK: Drawing = String(EMPTY).repeat(DRAWING_SIZE ** 2);
 
-const bit = (x: number) => 1 << (DRAWING_SIZE - 1 - x);
+/** Entries remember the order, so only ever add to the end. */
+export const COLORS = [
+  { label: "Plain", value: "var(--text-highlight)" },
+  { label: "Red", value: "#e5484d" },
+  { label: "Orange", value: "#f0883e" },
+  { label: "Yellow", value: "#f5d04c" },
+  { label: "Green", value: "#5bb974" },
+  { label: "Blue", value: "#4f9cf0" },
+  { label: "Purple", value: "#a277e8" },
+  { label: "Pink", value: "#ee86b7" },
+] as const;
 
-export const isFilled = (drawing: Drawing, x: number, y: number) => (drawing[y] & bit(x)) !== 0;
-export const isBlank = (drawing: Drawing) => drawing.every((row) => row === 0);
+export const isBlank = (drawing: Drawing) => drawing === BLANK;
+export const isDrawing = (value: unknown): value is Drawing => typeof value === "string" && /^[0-8]{1024}$/.test(value);
 
-/** Sets every cell on the line between two points, so quick strokes have no gaps. */
-export function drawLine(drawing: Drawing, from: [number, number], to: [number, number], fill: boolean): Drawing {
-  const rows = [...drawing];
+/** Colours every cell on the line between two points, so quick strokes have no gaps. */
+export function drawLine(drawing: Drawing, from: [number, number], to: [number, number], color: number): Drawing {
+  const cells = [...drawing];
   const steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]), 1);
   for (let i = 0; i <= steps; i++) {
     const x = Math.round(from[0] + ((to[0] - from[0]) * i) / steps);
     const y = Math.round(from[1] + ((to[1] - from[1]) * i) / steps);
     if (x < 0 || y < 0 || x >= DRAWING_SIZE || y >= DRAWING_SIZE) continue;
-    rows[y] = fill ? rows[y] | bit(x) : rows[y] & ~bit(x);
+    cells[y * DRAWING_SIZE + x] = String(color);
   }
-  return rows;
+  return cells.join("");
 }
 
-export const encodeDrawing = (drawing: Drawing) =>
-  drawing.map((row) => row.toString(16).padStart(DRAWING_SIZE / 4, "0")).join("");
+/** The first entries had one colour on a 16×16 grid, saved as four hex digits per row. This doubles them up. */
+export function upgradeDrawing(saved: string): Drawing {
+  if (saved.length !== 64) return saved;
+  return saved
+    .match(/.{4}/g)!
+    .map((row) => parseInt(row, 16).toString(2).padStart(16, "0").replace(/./g, "$&$&").repeat(2))
+    .join("");
+}
 
-export const isEncodedDrawing = (value: unknown): value is string =>
-  typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
-
-export const decodeDrawing = (hex: string): Drawing => hex.match(/.{4}/g)!.map((row) => parseInt(row, 16));
-
-/** An SVG path in cell units, with neighbouring cells in a row joined up. */
-export function drawingPath(drawing: Drawing) {
-  let path = "";
+/** One SVG path per colour in cell units, with neighbouring cells in a row joined up. */
+export function drawingPaths(drawing: Drawing) {
+  const paths = COLORS.map(() => "");
   for (let y = 0; y < DRAWING_SIZE; y++) {
     for (let x = 0; x < DRAWING_SIZE; x++) {
-      if (!isFilled(drawing, x, y)) continue;
+      const row = y * DRAWING_SIZE;
+      const cell = drawing[row + x];
+      if (cell === String(EMPTY)) continue;
       const start = x;
-      while (x + 1 < DRAWING_SIZE && isFilled(drawing, x + 1, y)) x++;
-      path += `M${start} ${y}h${x - start + 1}v1H${start}z`;
+      while (x + 1 < DRAWING_SIZE && drawing[row + x + 1] === cell) x++;
+      paths[Number(cell) - 1] += `M${start} ${y}h${x - start + 1}v1H${start}z`;
     }
   }
-  return path;
+  return paths.flatMap((path, i) => (path ? [{ path, color: COLORS[i].value }] : []));
 }
 
 /** Braille dots are two wide and four tall, which makes a small picture out of plain text. */
@@ -53,7 +67,7 @@ export function drawingToBraille(drawing: Drawing) {
     for (let x = 0; x < DRAWING_SIZE; x += 2) {
       let code = 0x2800;
       dots.forEach((pair, dy) => pair.forEach((dot, dx) => {
-        if (isFilled(drawing, x + dx, y + dy)) code |= dot;
+        if (drawing[(y + dy) * DRAWING_SIZE + x + dx] !== String(EMPTY)) code |= dot;
       }));
       line += String.fromCharCode(code);
     }

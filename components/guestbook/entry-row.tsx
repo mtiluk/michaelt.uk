@@ -1,6 +1,7 @@
-import { DRAWING_SIZE, decodeDrawing, drawingPath } from "@/lib/guestbook/drawing";
+import { DRAWING_SIZE } from "@/lib/guestbook/drawing";
 import type { GuestbookEntry } from "@/types/guestbook";
 import { cn } from "@/lib/utils";
+import DrawingImage from "./drawing-image";
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
 
@@ -11,13 +12,13 @@ const initial = (name: string) =>
 export default function EntryRow({ entry, waiting = false, last = false }: { entry: GuestbookEntry; waiting?: boolean; last?: boolean }) {
   return (
     <div className={cn("flex items-start gap-3 border-b py-4", last ? "border-transparent" : "border-foreground/10")}>
-      <div className="flex size-12 shrink-0 items-center justify-center rounded border border-foreground/20 bg-foreground/5 text-text-highlight">
+      <div className="flex size-16 shrink-0 items-center justify-center rounded border border-foreground/20 bg-foreground/5 text-text-highlight">
         {entry.drawing ? (
-          <svg viewBox={`0 0 ${DRAWING_SIZE} ${DRAWING_SIZE}`} className="size-10" role="img" aria-label={`Drawing by ${entry.name}`}>
-            <path d={drawingPath(decodeDrawing(entry.drawing))} fill="currentColor" />
+          <svg viewBox={`0 0 ${DRAWING_SIZE} ${DRAWING_SIZE}`} className="size-14" role="img" aria-label={`Drawing by ${entry.name}`}>
+            <DrawingImage drawing={entry.drawing} />
           </svg>
         ) : (
-          <span aria-hidden className="font-serif text-[22px] leading-none">
+          <span aria-hidden className="font-serif text-[26px] leading-none">
             {initial(entry.name)}
           </span>
         )}

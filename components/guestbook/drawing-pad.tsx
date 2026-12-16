@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
-import { DRAWING_SIZE, drawLine, drawingPath, isBlank, isFilled, type Drawing } from "@/lib/guestbook/drawing";
+import { DRAWING_SIZE, drawLine, isBlank, type Drawing } from "@/lib/guestbook/drawing";
+import DrawingImage from "./drawing-image";
 
 type Cell = [number, number];
 
@@ -10,14 +11,17 @@ const clamp = (n: number) => Math.min(Math.max(n, 0), DRAWING_SIZE - 1);
 
 type DrawingPadProps = {
   drawing: Drawing;
+  /** A place in `COLORS` counting from 1, or `EMPTY` to rub out. */
+  color: number;
+  big: boolean;
   /** Called when a stroke starts, before it changes anything. */
   onStroke: () => void;
   onChange: (drawing: Drawing) => void;
 };
 
-export default function DrawingPad({ drawing, onStroke, onChange }: DrawingPadProps) {
+export default function DrawingPad({ drawing, color, big, onStroke, onChange }: DrawingPadProps) {
   // The stroke works on its own copy, because several moves can arrive between two renders.
-  const stroke = useRef<{ drawing: Drawing; at: Cell; fill: boolean } | null>(null);
+  const stroke = useRef<{ drawing: Drawing; at: Cell } | null>(null);
   const [cursor, setCursor] = useState<Cell>([0, 0]);
   const [typing, setTyping] = useState(false);
 
@@ -33,10 +37,8 @@ export default function DrawingPad({ drawing, onStroke, onChange }: DrawingPadPr
     if (e.button !== 0 || !e.isPrimary) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const [x, y] = cellAt(e, e.currentTarget).map(clamp) as Cell;
-    // Starting on a filled cell rubs out instead.
-    const fill = !isFilled(drawing, x, y);
-    const next = drawLine(drawing, [x, y], [x, y], fill);
-    stroke.current = { drawing: next, at: [x, y], fill };
+    const next = drawLine(drawing, [x, y], [x, y], color);
+    stroke.current = { drawing: next, at: [x, y] };
     setTyping(false);
     onStroke();
     onChange(next);
@@ -47,7 +49,7 @@ export default function DrawingPad({ drawing, onStroke, onChange }: DrawingPadPr
     if (!current || !e.isPrimary) return;
     const to = cellAt(e, e.currentTarget);
     if (to[0] === current.at[0] && to[1] === current.at[1]) return;
-    current.drawing = drawLine(current.drawing, current.at, to, current.fill);
+    current.drawing = drawLine(current.drawing, current.at, to, color);
     current.at = to;
     onChange(current.drawing);
   }
@@ -62,7 +64,7 @@ export default function DrawingPad({ drawing, onStroke, onChange }: DrawingPadPr
       e.preventDefault();
       setTyping(true);
       onStroke();
-      onChange(drawLine(drawing, cursor, cursor, !isFilled(drawing, ...cursor)));
+      onChange(drawLine(drawing, cursor, cursor, color));
     }
   }
 
@@ -73,14 +75,15 @@ export default function DrawingPad({ drawing, onStroke, onChange }: DrawingPadPr
   return (
     <div
       className={cn(
-        "relative size-32 shrink-0 overflow-hidden rounded-lg border bg-background/60 transition-colors",
+        "relative aspect-square shrink-0 overflow-hidden rounded-lg border bg-background/60 transition-colors",
+        big ? "mx-auto w-[min(100%,62dvh)]" : "w-32",
         typing ? "border-text-highlight/60" : "border-foreground/15",
       )}
     >
       <svg
         viewBox={`0 0 ${DRAWING_SIZE} ${DRAWING_SIZE}`}
         role="application"
-        aria-label="Drawing pad. Arrow keys move, space fills or clears a square."
+        aria-label="Drawing pad. Arrow keys move, space colours a square."
         tabIndex={0}
         className="block size-full cursor-crosshair touch-none text-text-highlight outline-hidden select-none"
         onPointerDown={onPointerDown}
@@ -97,9 +100,9 @@ export default function DrawingPad({ drawing, onStroke, onChange }: DrawingPadPr
           </pattern>
         </defs>
         <rect width={DRAWING_SIZE} height={DRAWING_SIZE} fill="url(#pad-dots)" />
-        <path d={drawingPath(drawing)} fill="currentColor" />
+        <DrawingImage drawing={drawing} />
         {typing && (
-          <rect x={cursor[0]} y={cursor[1]} width="1" height="1" fill="none" strokeWidth="0.25" className="stroke-highlight" />
+          <rect x={cursor[0]} y={cursor[1]} width="1" height="1" fill="none" strokeWidth="0.3" className="stroke-highlight" />
         )}
       </svg>
       {isBlank(drawing) && !typing && (
