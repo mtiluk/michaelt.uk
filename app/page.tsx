@@ -62,7 +62,7 @@ export default async function Home() {
                 }
               >
                 <a
-                  href="https://maps.apple.com/search?query=United%20Kingdom"
+                  href="https://maps.google.com/?q=United%20Kingdom"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={hint}

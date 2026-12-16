@@ -9,7 +9,7 @@ import References from "@/components/article/references";
 import TableOfContents from "@/components/article/toc";
 import { formatDate } from "@/lib/dates";
 import { getHeadings } from "@/lib/headings";
-import { rssAlternate } from "@/lib/site";
+import { rssAlternate, siteConfig } from "@/lib/site";
 import { blogPostingSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/json-ld";
 
@@ -31,6 +31,17 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     title: blog.title,
     description: blog.description,
     alternates: { canonical: `/blog/${slug}`, types: rssAlternate },
+    // The picture comes from opengraph-image.tsx.
+    openGraph: {
+      type: "article",
+      url: `/blog/${slug}`,
+      siteName: siteConfig.name,
+      title: blog.title,
+      description: blog.description,
+      locale: "en_GB",
+      publishedTime: blog.publishedAt,
+    },
+    twitter: { card: "summary_large_image", title: blog.title, description: blog.description },
   };
 }
 

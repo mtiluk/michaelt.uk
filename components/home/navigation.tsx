@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useSound } from "@/lib/audio";
 import Projects from "@/components/home/projects";
 import Blogs from "@/components/home/blogs";
+import LatestDrawings from "@/components/home/latest-drawings";
 import Guestbook from "@/components/guestbook";
 import { useGuestbook } from "@/components/guestbook/use-guestbook";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,12 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
     setActiveTab(id);
   }
 
+  function openGuestbook() {
+    selectTab("guestbook");
+    // The drawing that was clicked is gone now, so carry on from the tab.
+    tabRefs.current[TABS.findIndex((tab) => tab.id === "guestbook")]?.focus();
+  }
+
   function onTabKeyDown(e: React.KeyboardEvent, index: number) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
@@ -51,7 +58,7 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
 
   return (
     <div className="mt-6">
-      <div className="mx-auto max-w-136">
+      <div className="mx-auto flex max-w-136 items-center justify-between">
         <div
           role="tablist"
           aria-label="Content sections"
@@ -92,6 +99,9 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
             );
           })}
         </div>
+        {activeTab !== "guestbook" && (
+          <LatestDrawings entries={guestbook.entries} onOpen={openGuestbook} className="max-sm:hidden" />
+        )}
       </div>
 
       <div className="mt-2 w-full">
@@ -105,6 +115,11 @@ export default function Navigation({ projects, blogs }: { projects: Project[]; b
           <Guestbook guestbook={guestbook} />
         </div>
       </div>
+
+      {/* Phones have no room beside the tabs. */}
+      {activeTab !== "guestbook" && (
+        <LatestDrawings entries={guestbook.entries} onOpen={openGuestbook} className="mt-5 justify-center sm:hidden" />
+      )}
     </div>
   );
 }

@@ -44,14 +44,12 @@ export const metadata: Metadata = {
     description:
       "Computer Science graduate and research assistant — privacy redesigns of common systems, secure cloud and networks engineering, embedded and IoT.",
     locale: "en_GB",
-    // TODO: Create branding for everything
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Michael Tilley" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Michael Tilley",
     description: "Privacy, self-hosting, networks — projects and write-ups.",
-    // TODO: Create branding for everything
     images: ["/og.png"],
   },
 };
